@@ -1,0 +1,149 @@
+ <!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>INSTANTOWN | Official Beta</title>
+    <style>
+        :root {
+            --gold: #FFCC00; --green: #34C759; --blue: #007AFF;
+            --glass: rgba(28, 28, 30, 0.8);
+        }
+
+        body {
+            margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #000 url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            color: white; height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* HEADER ISTITUZIONALE */
+        header {
+            padding: 25px; text-align: center; background: linear-gradient(to bottom, #111, transparent);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo-box { display: inline-flex; align-items: center; font-weight: 900; font-size: 1.6rem; letter-spacing: 1px; }
+        .i-tri { background: linear-gradient(to right, #009246 33%, #fff 33%, #fff 66%, #ce2b37 66%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2rem; margin-right: 4px; }
+        .t-gold { color: var(--gold); border-top: 3px solid var(--gold); line-height: 0.8; margin-top: 4px; }
+
+        /* RADAR PREMIUM */
+        #status-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        
+        .radar-outer {
+            width: 240px; height: 240px; border: 1px solid rgba(0, 122, 255, 0.3); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; position: relative;
+            box-shadow: 0 0 50px rgba(0, 122, 255, 0.1);
+        }
+        .radar-pulse {
+            position: absolute; width: 100%; height: 100%; border: 1px solid var(--blue);
+            border-radius: 50%; animation: pulse 2s infinite; opacity: 0;
+        }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(1.4); opacity: 0; } }
+
+        .dist-box { text-align: center; z-index: 10; }
+        .dist-val { font-size: 4rem; font-weight: 900; line-height: 1; display: block; }
+        .dist-unit { font-size: 1rem; color: var(--blue); letter-spacing: 3px; }
+
+        /* CARD INFORMATIVA STILE GLASSMORPISM */
+        .info-panel {
+            background: var(--glass); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            width: 85%; max-width: 380px; border-radius: 30px; padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1); text-align: center; margin-bottom: 30px;
+        }
+
+        .badge { font-size: 0.7rem; font-weight: bold; letter-spacing: 1.5px; padding: 5px 15px; border-radius: 50px; background: #333; margin-bottom: 10px; display: inline-block; }
+        .active-escrow { background: var(--gold); color: black; }
+        .released { background: var(--green); color: black; }
+
+        h2 { font-size: 1.1rem; margin: 10px 0; color: #ddd; }
+        p { font-size: 0.85rem; color: #888; margin-bottom: 20px; }
+
+        /* BOTTONI PRO */
+        .btn { width: 100%; padding: 16px; border-radius: 18px; border: none; font-weight: bold; font-size: 0.9rem; transition: 0.3s; cursor: pointer; }
+        .btn-primary { background: var(--blue); color: white; box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #444; color: #888; margin-top: 10px; }
+
+        #debug { font-size: 9px; color: #444; margin-top: 15px; font-family: monospace; }
+        footer { padding: 20px; font-size: 0.7rem; color: #555; text-align: center; letter-spacing: 2px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-box">
+            <span class="i-tri">I</span>NSTAN<span class="t-gold">T</span>OWN
+        </div>
+    </header>
+
+    <div id="status-area">
+        <div class="radar-outer" id="radar-ui">
+            <div class="radar-pulse"></div>
+            <div class="dist-box">
+                <span class="dist-val" id="dist-val">--</span>
+                <span class="dist-unit">METRI</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: center;">
+        <div class="info-panel">
+            <div id="badge" class="badge">SISTEMA INIZIALIZZATO</div>
+            <h2 id="msg-title">Pilota Digitale Attivo</h2>
+            <p id="msg-desc">Consenti l'accesso GPS per collegarti ai mercanti di Roma.</p>
+            
+            <button class="btn btn-primary" id="btn-main" onclick="startTest()">AVVIA RADAR ESCROW</button>
+            <button class="btn btn-outline" onclick="location.reload()">RICALIBRA POSIZIONE</button>
+            
+            <div id="debug">Ready for Embassy Presentation</div>
+        </div>
+    </div>
+
+    <footer>TUTTI HANNO UN'OPPORTUNITÀ</footer>
+
+    <script>
+        const target = { lat: 41.94461, lng: 12.55422 };
+        let watchId = null;
+
+        function startTest() {
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(update, err => {
+                    document.getElementById('debug').innerText = "Errore: " + err.message;
+                }, { enableHighAccuracy: true });
+                document.getElementById('btn-main').innerText = "RADAR IN FUNZIONE";
+            }
+        }
+
+        function update(pos) {
+            const d = calc(pos.coords.latitude, pos.coords.longitude, target.lat, target.lng);
+            const dist = Math.round(d);
+            document.getElementById('dist-val').innerText = dist;
+            
+            const badge = document.getElementById('badge');
+            const radar = document.getElementById('radar-ui');
+            const title = document.getElementById('msg-title');
+
+            if (d <= 15) {
+                badge.className = "badge released"; badge.innerText = "PAGAMENTO RILASCIATO";
+                radar.style.borderColor = "var(--green)";
+                title.innerText = "Transazione Completata";
+            } else if (d <= 200) {
+                badge.className = "badge active-escrow"; badge.innerText = "FONDI BLOCCATI IN ESCROW";
+                radar.style.borderColor = "var(--gold)";
+                title.innerText = "Mercante Raggiungibile";
+            } else {
+                badge.className = "badge"; badge.innerText = "RICERCA OPPORTUNITÀ";
+                radar.style.borderColor = "var(--blue)";
+                title.innerText = "In Cammino per Roma";
+            }
+            document.getElementById('debug').innerText = `Precisione: ±${Math.round(pos.coords.accuracy)}m`;
+        }
+
+        function calc(l1, o1, l2, o2) {
+            const R = 6371e3;
+            const p1 = l1 * Math.PI/180; const p2 = l2 * Math.PI/180;
+            const dp = (l2-l1) * Math.PI/180; const dl = (o2-o1) * Math.PI/180;
+            const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2) * Math.sin(dl/2)**2;
+            return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+    </script>
+</body>
+</html>
